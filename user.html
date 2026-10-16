@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Katalog UMKM - BizMart UMKM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><b>BizMart UMKM</b></div>
+        <div class="who"><span class="js-user"></span><small class="js-role"></small><button class="sec sm" onclick="logout()">Logout</button></div>
+    </div>
+    <nav class="tabbar" aria-label="Menu UMKM">
+        <a href="#katalog" data-tab="katalog"><i class="ic" data-ic="store"></i>Katalog</a>
+        <a href="#keranjang" data-tab="keranjang"><i class="ic" data-ic="cart"></i>Keranjang <span class="cart-badge" id="cartBadge" hidden>0</span></a>
+        <a href="#pesanan" data-tab="pesanan"><i class="ic" data-ic="box"></i>Pesanan Saya</a>
+        <a href="#profil" data-tab="profil"><i class="ic" data-ic="user"></i>Profil</a>
+    </nav>
+    <div class="container">
+        <section data-panel="katalog">
+            <div class="card">
+                <h2>Katalog Produk</h2>
+                <p class="note">Produk yang diarsipkan oleh Admin tidak akan tampil di halaman ini.</p>
+                <div class="toolbar">
+                    <input type="search" id="kwInput" oninput="renderCatalog()" placeholder="Cari produk...">
+                    <select id="catFilter" onchange="renderCatalog()"></select>
+                    <select id="sortBy" onchange="renderCatalog()">
+                        <option value="baru">Terbaru</option><option value="murah">Harga terendah</option><option value="mahal">Harga tertinggi</option><option value="laris">Terlaris</option>
+                    </select>
+                </div>
+                <div id="userProductList" class="grid"></div>
+            </div>
+        </section>
+
+        <section data-panel="keranjang">
+            <div class="card"><h2>Keranjang Belanja</h2>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr></thead>
+                    <tbody id="cartTable"></tbody>
+                </table></div>
+            </div>
+            <form class="card" id="checkoutForm" onsubmit="onCheckout(event)" novalidate>
+                <h3>Checkout</h3>
+                <div class="form-grid">
+                    <div><label for="coAddr">Alamat Pengiriman</label><input type="text" id="coAddr" maxlength="200" placeholder="10 - 200 karakter"></div>
+                    <div><label for="coPhone">Nomor HP</label><input type="text" id="coPhone" inputmode="numeric" placeholder="08xxxxxxxxxx"></div>
+                    <div><label for="coShip">Pengiriman</label><select id="coShip" onchange="renderSummary()"></select></div>
+                    <div><label for="coPay">Pembayaran</label><select id="coPay"></select></div>
+                </div>
+                <label for="coVoucher">Kode Voucher (opsional)</label>
+                <div class="acts"><input type="text" id="coVoucher" placeholder="mis. HEMAT10" style="text-transform:uppercase"><button type="button" class="sec" style="white-space:nowrap" onclick="renderSummary(true)">Terapkan</button></div>
+                <div id="summary" style="margin-top:12px"></div>
+                <button type="submit" id="coBtn">Buat Pesanan</button>
+                <div id="coAlert" class="alert"></div>
+            </form>
+        </section>
+
+        <section data-panel="pesanan">
+            <div class="card"><h2>Pesanan Saya</h2>
+                <div class="pills" id="myPills"></div>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>ID Pesanan</th><th>Barang</th><th>Total</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+                    <tbody id="myOrders"></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <section data-panel="profil"><div id="profileMount"></div></section>
+    </div>
+    <script src="app.js"></script>
+    <script src="user.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Admin - BizMart UMKM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><button class="sec sm menu-btn" onclick="document.body.classList.toggle('nav-open')" aria-label="Menu">☰</button><b>BizMart UMKM</b></div>
+        <div class="who"><span class="js-user"></span><small class="js-role"></small><button class="sec sm" onclick="logout()">Logout</button></div>
+    </div>
+
+    <div class="shell">
+        <nav class="side" aria-label="Menu Admin">
+            <h5>Umum</h5>
+            <a href="#ringkasan" data-tab="ringkasan"><i class="ic" data-ic="grid"></i>Ringkasan</a>
+            <a href="#pesanan" data-tab="pesanan"><i class="ic" data-ic="receipt"></i>Pesanan</a>
+            <h5>Produk</h5>
+            <a href="#tambah-produk" data-tab="tambah-produk"><i class="ic" data-ic="plus"></i>Tambah Produk</a>
+            <a href="#daftar-produk" data-tab="daftar-produk"><i class="ic" data-ic="box"></i>Daftar &amp; Stok</a>
+            <a href="#arsip-hapus" data-tab="arsip-hapus"><i class="ic" data-ic="archive"></i>Arsip &amp; Hapus</a>
+            <a href="#kategori" data-tab="kategori"><i class="ic" data-ic="tag"></i>Kategori</a>
+            <h5>Bisnis</h5>
+            <a href="#pendapatan" data-tab="pendapatan"><i class="ic" data-ic="trend"></i>Pendapatan</a>
+            <a href="#voucher" data-tab="voucher"><i class="ic" data-ic="ticket"></i>Voucher &amp; Promo</a>
+            <h5>Pengguna &amp; Sistem</h5>
+            <a href="#pengguna" data-tab="pengguna"><i class="ic" data-ic="users"></i>Manajemen User</a>
+            <a href="#aktivitas" data-tab="aktivitas"><i class="ic" data-ic="list"></i>Log Aktivitas</a>
+            <a href="#profil" data-tab="profil"><i class="ic" data-ic="user"></i>Profil &amp; Password</a>
+        </nav>
+
+        <main class="main">
+            <!-- ===== RINGKASAN ===== -->
+            <section data-panel="ringkasan">
+                <h2>Ringkasan Toko</h2>
+                <p class="page-sub">Gambaran cepat kondisi penjualan dan hal yang perlu ditangani.</p>
+                <div class="stats" id="statCards"></div>
+                <div class="card"><h3>Pendapatan 7 Hari Terakhir</h3><div id="chart7" class="chart"></div></div>
+                <div class="grid2">
+                    <div class="card"><h3>Perlu Tindakan</h3><ul class="todo" id="todoList"></ul></div>
+                    <div class="card"><h3>Stok Menipis / Habis</h3>
+                        <div class="table-wrap"><table><thead><tr><th>Produk</th><th>Stok</th></tr></thead><tbody id="lowStock"></tbody></table></div>
+                    </div>
+                </div>
+                <div class="card"><h3>Pesanan Terbaru</h3>
+                    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Tanggal</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
+                </div>
+            </section>
+
+            <!-- ===== PESANAN ===== -->
+            <section data-panel="pesanan">
+                <h2>Manajemen Pesanan</h2>
+                <p class="page-sub">Proses pesanan dari pelaku UMKM: konfirmasi → kemas → kirim → selesai.</p>
+                <div class="card">
+                    <div class="pills" id="orderPills"></div>
+                    <input type="search" id="orderSearch" oninput="renderOrders()" placeholder="Cari ID pesanan atau nama pembeli...">
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>ID Pesanan</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+                        <tbody id="orderTable"></tbody>
+                    </table></div>
+                </div>
+            </section>
+
+            <!-- ===== TAMBAH PRODUK ===== -->
+            <section data-panel="tambah-produk">
+                <h2 id="formHeading">Tambah Produk</h2>
+                <p class="page-sub">Produk baru langsung tampil di katalog pelaku UMKM.</p>
+                <form class="card" id="productForm" onsubmit="onSaveProduct(event)" novalidate>
+                    <h4 id="formTitle">Tambah Produk/Stok Baru</h4>
+                    <div class="form-grid">
+                        <div><label for="pName">Nama Produk</label><input type="text" id="pName" maxlength="100" placeholder="Nama Produk"></div>
+                        <div><label for="pCat">Kategori</label><select id="pCat"></select></div>
+                        <div><label for="pPrice">Harga</label><input type="number" id="pPrice" placeholder="1.000 - 100.000.000"></div>
+                        <div><label for="pStock">Stok</label><input type="number" id="pStock" placeholder="1 - 9.999"></div>
+                        <div><label for="pIcon">Ikon (emoji, opsional)</label><input type="text" id="pIcon" maxlength="8" placeholder="📦"></div>
+                    </div>
+                    <label for="pDesc">Deskripsi (opsional, maks 200 karakter)</label>
+                    <textarea id="pDesc" rows="3" maxlength="200" placeholder="Deskripsi singkat produk"></textarea>
+                    <button type="submit" id="saveBtn">Simpan Produk</button>
+                    <button type="button" id="cancelBtn" class="sec" style="display:none;width:100%;margin-top:6px" onclick="resetForm()">Batal Edit</button>
+                    <div id="pAlert" class="alert"></div>
+                </form>
+            </section>
+
+            <!-- ===== DAFTAR & STOK ===== -->
+            <section data-panel="daftar-produk">
+                <h2>Daftar Produk &amp; Stok</h2>
+                <p class="page-sub">Cari, ubah data, dan sesuaikan stok. Arsip dan hapus ada di tab <a href="#arsip-hapus">Arsip &amp; Hapus</a>.</p>
+                <div class="card">
+                    <div class="toolbar">
+                        <input type="search" id="searchInput" oninput="renderProducts()" placeholder="Cari nama produk...">
+                        <select id="listCat" onchange="renderProducts()"></select>
+                        <select id="listStatus" onchange="renderProducts()">
+                            <option value="">Semua status</option><option value="tampil">Tampil di katalog</option>
+                            <option value="arsip">Diarsipkan</option><option value="menipis">Stok menipis (≤5)</option><option value="habis">Stok habis</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>ID</th><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Terjual</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="productTable"></tbody>
+                    </table></div>
+                </div>
+            </section>
+
+            <!-- ===== ARSIP & HAPUS ===== -->
+            <section data-panel="arsip-hapus">
+                <h2>Arsip &amp; Hapus Produk</h2>
+                <p class="page-sub"><b>Arsip</b> menyembunyikan produk dari katalog (bisa dikembalikan). <b>Hapus</b> permanen. Riwayat pesanan tetap tersimpan.</p>
+                <div class="card">
+                    <div class="toolbar">
+                        <input type="search" id="arcSearch" oninput="renderArchive()" placeholder="Cari nama produk...">
+                        <select id="arcFilter" onchange="renderArchive()">
+                            <option value="">Semua produk</option><option value="aktif">Hanya yang tampil</option><option value="arsip">Hanya yang diarsipkan</option>
+                        </select>
+                    </div>
+                    <div class="toolbar">
+                        <button type="button" class="sm warn" onclick="bulkArchive()">Arsipkan / Buka Arsip terpilih</button>
+                        <button type="button" class="sm del" onclick="bulkDelete()">Hapus terpilih</button>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th style="width:30px"><input type="checkbox" id="arcAll" onchange="toggleAll(this.checked)" aria-label="Pilih semua"></th><th>ID</th><th>Produk</th><th>Kategori</th><th>Stok</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="archiveTable"></tbody>
+                    </table></div>
+                </div>
+            </section>
+
+            <!-- ===== KATEGORI ===== -->
+            <section data-panel="kategori">
+                <h2>Manajemen Kategori</h2>
+                <p class="page-sub">Kategori dipakai untuk mengelompokkan produk di katalog.</p>
+                <div class="grid2">
+                    <form class="card" id="catForm" onsubmit="onSaveCategory(event)" novalidate>
+                        <h4 id="catFormTitle">Tambah Kategori</h4>
+                        <label for="catName">Nama Kategori</label>
+                        <input type="text" id="catName" maxlength="30" placeholder="3 - 30 karakter">
+                        <button type="submit" id="catSave">Simpan Kategori</button>
+                        <button type="button" id="catCancel" class="sec" style="display:none;width:100%;margin-top:6px" onclick="resetCatForm()">Batal Ubah</button>
+                    </form>
+                    <div class="card">
+                        <h4>Daftar Kategori</h4>
+                        <div class="table-wrap"><table>
+                            <thead><tr><th>Nama</th><th>Jumlah Produk</th><th>Aksi</th></tr></thead>
+                            <tbody id="catTable"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== PENDAPATAN ===== -->
+            <section data-panel="pendapatan">
+                <h2>Manajemen Pendapatan</h2>
+                <p class="page-sub">Pendapatan = nilai produk setelah diskon dari pesanan berstatus <b>Selesai</b> (ongkir tidak dihitung), dicatat pada tanggal pesanan selesai.</p>
+                <div class="card">
+                    <div class="toolbar">
+                        <div><label for="revMode">Filter berdasarkan</label>
+                            <select id="revMode" onchange="onRevMode()">
+                                <option value="tanggal">Tanggal</option><option value="bulan">Bulan</option><option value="tahun">Tahun</option>
+                            </select></div>
+                        <div id="fTanggal1"><label for="revFrom">Dari tanggal</label><input type="date" id="revFrom" onchange="renderRevenue()"></div>
+                        <div id="fTanggal2"><label for="revTo">Sampai tanggal</label><input type="date" id="revTo" onchange="renderRevenue()"></div>
+                        <div id="fBulan"><label for="revMonth">Bulan</label><input type="month" id="revMonth" onchange="renderRevenue()"></div>
+                        <div id="fTahun"><label for="revYear">Tahun</label><select id="revYear" onchange="renderRevenue()"></select></div>
+                        <button type="button" class="sec" onclick="exportRevenue()">⬇ Unduh CSV</button>
+                    </div>
+                    <div id="revAlert" class="alert"></div>
+                </div>
+                <div class="stats" id="revStats"></div>
+                <div class="card"><h3 id="revTitle">Grafik Pendapatan</h3><div id="revChart" class="chart"></div></div>
+                <div class="grid2">
+                    <div class="card"><h4>Rincian per Periode</h4>
+                        <div class="table-wrap"><table><thead><tr><th id="revUnitHead">Periode</th><th class="right">Pesanan</th><th class="right">Pendapatan</th></tr></thead><tbody id="revTable"></tbody></table></div></div>
+                    <div class="card"><h4>Produk Terlaris</h4>
+                        <div class="table-wrap"><table><thead><tr><th>Produk</th><th class="right">Terjual</th><th class="right">Penjualan</th></tr></thead><tbody id="revTop"></tbody></table></div></div>
+                </div>
+            </section>
+
+            <!-- ===== VOUCHER ===== -->
+            <section data-panel="voucher">
+                <h2>Voucher &amp; Promo</h2>
+                <p class="page-sub">Buat kode diskon seperti di marketplace. Pelaku UMKM memasukkannya saat checkout.</p>
+                <div class="grid2">
+                    <form class="card" id="vForm" onsubmit="onSaveVoucher(event)" novalidate>
+                        <h4 id="vTitle">Buat Voucher</h4>
+                        <label for="vCode">Kode Voucher</label><input type="text" id="vCode" maxlength="15" placeholder="mis. HEMAT10 (4-15 huruf/angka)">
+                        <label for="vType">Tipe Diskon</label>
+                        <select id="vType"><option value="percent">Persen (%)</option><option value="nominal">Nominal (Rp)</option></select>
+                        <label for="vValue">Nilai Diskon</label><input type="number" id="vValue" placeholder="Persen 1-90 / Nominal 1.000-1.000.000">
+                        <label for="vMin">Minimal Belanja (Rp)</label><input type="number" id="vMin" placeholder="0">
+                        <label for="vQuota">Kuota Pemakaian</label><input type="number" id="vQuota" placeholder="1 - 9.999">
+                        <label for="vExp">Berlaku Sampai</label><input type="date" id="vExp">
+                        <button type="submit" id="vSave">Simpan Voucher</button>
+                        <button type="button" id="vCancel" class="sec" style="display:none;width:100%;margin-top:6px" onclick="resetVForm()">Batal Edit</button>
+                    </form>
+                    <div class="card"><h4>Daftar Voucher</h4>
+                        <div class="table-wrap"><table>
+                            <thead><tr><th>Kode</th><th>Diskon</th><th>Min. Belanja</th><th>Terpakai</th><th>Berlaku s/d</th><th>Status</th><th>Aksi</th></tr></thead>
+                            <tbody id="vTable"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== MANAJEMEN USER ===== -->
+            <section data-panel="pengguna">
+                <h2>Manajemen User</h2>
+                <p class="page-sub">Kelola akun Pelaku UMKM: setujui pendaftar, tangguhkan, reset password, atau tambah akun manual.</p>
+                <div class="card">
+                    <div class="pills" id="userPills"></div>
+                    <input type="search" id="userSearch" oninput="renderUsers()" placeholder="Cari nama atau email...">
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Nama UMKM</th><th>Email</th><th>Status</th><th>Terdaftar</th><th>Pesanan</th><th>Aksi</th></tr></thead>
+                        <tbody id="umkmTable"></tbody>
+                    </table></div>
+                </div>
+                <form class="card" id="userForm" onsubmit="onSaveUser(event)" novalidate>
+                    <h4 id="userFormTitle">Tambah Akun Pelaku UMKM</h4>
+                    <div class="form-grid">
+                        <div><label for="uName">Nama Lengkap</label><input type="text" id="uName" placeholder="3-50 huruf"></div>
+                        <div id="uEmailWrap"><label for="uEmail">Email</label><input type="email" id="uEmail" placeholder="email@contoh.com"></div>
+                        <div id="uPassWrap"><label for="uPass">Password Awal</label><input type="text" id="uPass" placeholder="8-20 karakter, huruf + angka"></div>
+                    </div>
+                    <button type="submit" id="uSave">Tambah Akun</button>
+                    <button type="button" id="uCancel" class="sec" style="display:none;width:100%;margin-top:6px" onclick="resetUserForm()">Batal Ubah</button>
+                    <p class="muted">Akun yang ditambahkan manual berstatus Menunggu, setujui dulu di daftar di atas agar bisa login.</p>
+                </form>
+            </section>
+
+            <!-- ===== LOG ===== -->
+            <section data-panel="aktivitas">
+                <h2>Log Aktivitas</h2>
+                <p class="page-sub">Jejak aksi di sistem (maksimal 400 entri terakhir). Berguna untuk penelusuran saat pengujian.</p>
+                <div class="card">
+                    <input type="search" id="logSearch" oninput="renderLog()" placeholder="Cari aksi, nama, atau detail...">
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Waktu</th><th>Pengguna</th><th>Peran</th><th>Aksi</th><th>Detail</th></tr></thead>
+                        <tbody id="logTable"></tbody>
+                    </table></div>
+                </div>
+            </section>
+
+            <!-- ===== PROFIL ===== -->
+            <section data-panel="profil">
+                <h2>Profil &amp; Password</h2>
+                <div id="profileMount"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

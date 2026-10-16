@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel SuperAdmin - BizMart UMKM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><button class="sec sm menu-btn" onclick="document.body.classList.toggle('nav-open')" aria-label="Menu">☰</button><b>BizMart UMKM</b></div>
+        <div class="who"><span class="js-user"></span><small class="js-role"></small><button class="sec sm" onclick="logout()">Logout</button></div>
+    </div>
+    <div class="shell">
+        <nav class="side" aria-label="Menu SuperAdmin">
+            <a href="#ringkasan" data-tab="ringkasan"><i class="ic" data-ic="grid"></i>Ringkasan Sistem</a>
+            <a href="#admin" data-tab="admin"><i class="ic" data-ic="shield"></i>Kelola Admin</a>
+            <a href="#semua" data-tab="semua"><i class="ic" data-ic="users"></i>Semua Pengguna</a>
+            <a href="#aktivitas" data-tab="aktivitas"><i class="ic" data-ic="list"></i>Log Aktivitas</a>
+            <a href="#sistem" data-tab="sistem"><i class="ic" data-ic="database"></i>Data &amp; Sistem</a>
+            <a href="#profil" data-tab="profil"><i class="ic" data-ic="user"></i>Profil &amp; Password</a>
+        </nav>
+        <main class="main">
+            <section data-panel="ringkasan">
+                <h2>Ringkasan Sistem</h2>
+                <div class="stats" id="sysStats"></div>
+                <div class="card"><h3>Perlu Tindakan</h3><ul class="todo" id="sysTodo"></ul></div>
+            </section>
+
+            <section data-panel="admin">
+                <h2>Kelola Akun Admin</h2>
+                <p class="page-sub">SuperAdmin menyetujui pendaftar Admin, menangguhkan, mereset password, atau membuat akun Admin baru.</p>
+                <div class="card">
+                    <div class="pills" id="admPills"></div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Nama Admin</th><th>Email</th><th>Status</th><th>Terdaftar</th><th>Aksi</th></tr></thead>
+                        <tbody id="adminTable"></tbody>
+                    </table></div>
+                </div>
+                <form class="card" id="admForm" onsubmit="onCreateAdmin(event)" novalidate>
+                    <h4>Tambah Akun Admin</h4>
+                    <div class="form-grid">
+                        <div><label for="aName">Nama Lengkap</label><input type="text" id="aName" placeholder="3-50 huruf"></div>
+                        <div><label for="aEmail">Email</label><input type="email" id="aEmail" placeholder="email@contoh.com"></div>
+                        <div><label for="aPass">Password Awal</label><input type="text" id="aPass" placeholder="8-20 karakter, huruf + angka"></div>
+                    </div>
+                    <button type="submit">Tambah Admin</button>
+                    <p class="muted">Akun baru berstatus Menunggu, setujui dulu di daftar di atas agar bisa login.</p>
+                </form>
+            </section>
+
+            <section data-panel="semua">
+                <h2>Semua Pengguna</h2>
+                <p class="page-sub">Pantau seluruh akun. Pengelolaan akun UMKM dilakukan oleh Admin.</p>
+                <div class="card">
+                    <input type="search" id="allSearch" oninput="renderAll()" placeholder="Cari nama atau email...">
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th>Terdaftar</th></tr></thead>
+                        <tbody id="allTable"></tbody>
+                    </table></div>
+                </div>
+            </section>
+
+            <section data-panel="aktivitas">
+                <h2>Log Aktivitas</h2>
+                <div class="card">
+                    <input type="search" id="logSearch" oninput="renderLog()" placeholder="Cari aksi, nama, atau detail...">
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Waktu</th><th>Pengguna</th><th>Peran</th><th>Aksi</th><th>Detail</th></tr></thead>
+                        <tbody id="logTable"></tbody>
+                    </table></div>
+                </div>
+            </section>
+
+            <section data-panel="sistem">
+                <h2>Data &amp; Sistem</h2>
+                <div class="card">
+                    <h3>Backup &amp; Pulihkan</h3>
+                    <p class="muted">Data tersimpan di browser (localStorage). Unduh backup sebelum pengujian agar mudah dikembalikan.</p>
+                    <div class="toolbar">
+                        <button type="button" onclick="exportBackup()">⬇ Unduh Backup (JSON)</button>
+                        <input type="file" id="restoreFile" accept="application/json,.json">
+                        <button type="button" class="sec" onclick="onRestore()">Pulihkan dari File</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Reset Data Demo</h3>
+                    <p class="muted">Mengembalikan semua akun, produk, kategori, voucher, dan pesanan ke data awal. Akun yang kamu daftarkan sendiri akan hilang.</p>
+                    <button type="button" class="del" onclick="onReset()">Reset ke Data Awal</button>
+                </div>
+            </section>
+
+            <section data-panel="profil">
+                <h2>Profil &amp; Password</h2>
+                <div id="profileMount"></div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+    <script src="superadmin.js"></script>
+</body>
+</html>

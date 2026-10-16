@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BizMart UMKM - Autentikasi</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+<div class="auth-wrap">
+    <aside class="auth-aside">
+        <div class="auth-brand">BizMart UMKM</div>
+        <div>
+            <h1>Usaha lokal, peluang tanpa batas</h1>
+            <p class="lead">Temukan produk lokal unggulan dan bantu UMKM berkembang melalui satu platform digital</p>
+        </div>
+        <small>Beli lokal, tumbuh bersama. Akun baru aktif setelah disetujui.</small>
+    </aside>
+    <main class="auth-main">
+    <div class="auth-card">
+        <h2>BizMart UMKM</h2>
+
+        <form id="loginSection" onsubmit="onLogin(event)" novalidate>
+            <h3>Login Sistem</h3>
+            <input type="email" id="loginEmail" placeholder="Email" autocomplete="username">
+            <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+            <label class="chk"><input type="checkbox" onchange="$('loginPass').type=this.checked?'text':'password'"> Tampilkan password</label>
+            <button type="submit">Login</button>
+            <p><a href="#" onclick="showSection('forgotSection');return false">Lupa Password?</a></p>
+            <p>Belum punya akun? <a href="#" onclick="showSection('registerSection');return false">Daftar Admin/UMKM</a></p>
+            <details class="demo">
+                <summary>Akun demo (password semua: Password123)</summary>
+                <table>
+                    <tr><td>superadmin@bizmart.com</td><td>SuperAdmin</td></tr>
+                    <tr><td>admin@bizmart.com</td><td>Admin</td></tr>
+                    <tr><td>umkm@bizmart.com</td><td>UMKM (aktif)</td></tr>
+                    <tr><td>admin.pending@bizmart.com</td><td>Admin (menunggu)</td></tr>
+                    <tr><td>umkm.pending@bizmart.com</td><td>UMKM (menunggu)</td></tr>
+                </table>
+            </details>
+        </form>
+
+        <form id="registerSection" style="display:none" onsubmit="onRegister(event)" novalidate>
+            <h3>Pendaftaran Akun Baru</h3>
+            <input type="text" id="regName" placeholder="Nama Lengkap (3-50 huruf)">
+            <input type="email" id="regEmail" placeholder="Email" autocomplete="username">
+            <input type="password" id="regPass" placeholder="Password (8-20 karakter, huruf + angka)" autocomplete="new-password">
+            <select id="regRole">
+                <option value="admin">Admin Operasional</option>
+                <option value="umkm">Pelaku UMKM</option>
+            </select>
+            <button type="submit">Daftar</button>
+            <p><a href="#" onclick="showSection('loginSection');return false">Kembali ke Login</a></p>
+        </form>
+
+        <!-- Lupa password langkah 1: minta kode -->
+        <form id="forgotSection" style="display:none" onsubmit="onForgot(event)" novalidate>
+            <h3>Lupa Password</h3>
+            <input type="email" id="forgotEmail" placeholder="Masukkan Email Terdaftar" autocomplete="username">
+            <button type="submit">Kirim Kode Reset</button>
+            <p><a href="#" onclick="showSection('loginSection');return false">Kembali ke Login</a></p>
+        </form>
+
+        <!-- Lupa password langkah 2: kode + password baru -->
+        <form id="resetSection" style="display:none" onsubmit="onReset(event)" novalidate>
+            <h3>Buat Password Baru</h3>
+            <div class="mailbox">
+                Simulasi kotak masuk email (tanpa server, kode ditampilkan di sini). Berlaku 10 menit.
+                <b id="resetCode">------</b>
+            </div>
+            <input type="text" id="resetCodeInput" inputmode="numeric" maxlength="6" placeholder="Kode 6 digit" autocomplete="one-time-code">
+            <input type="password" id="resetPass" placeholder="Password baru (8-20 karakter, huruf + angka)" autocomplete="new-password">
+            <input type="password" id="resetPass2" placeholder="Konfirmasi password baru" autocomplete="new-password">
+            <button type="submit">Simpan Password Baru</button>
+            <p><a href="#" onclick="showSection('forgotSection');return false">Minta kode baru</a></p>
+        </form>
+
+        <div id="alertMsg" class="alert"></div>
+    </div>
+    </main>
+</div>
+
+    <script src="app.js"></script>
+    <script>
+        let resetEmail = '';
+        const SECTIONS = ['loginSection', 'registerSection', 'forgotSection', 'resetSection'];
+
+        // Sudah login? langsung ke halaman sesuai peran
+        (function () {
+            const u = currentUser(), s = session();
+            if (u && s && u.status === 'Approved' && (Date.now() - s.lastActive) < SESSION_MINUTES * 60000) { location.replace(HOME[u.role]); return; }
+            const f = sessionStorage.getItem('flash');
+            if (f) { sessionStorage.removeItem('flash'); const x = JSON.parse(f); showMsg('alertMsg', x.msg, x.ok); }
+        })();
+
+        function showSection(id) {
+            SECTIONS.forEach(s => $(s).style.display = s === id ? 'block' : 'none');
+            $('alertMsg').className = 'alert';
+        }
+
+        function onLogin(e) {
+            e.preventDefault();
+            const res = handleLogin($('loginEmail').value, $('loginPass').value);
+            if (!res.success) return showMsg('alertMsg', res.msg);
+            location.href = HOME[res.role];
+        }
+
+        function onRegister(e) {
+            e.preventDefault();
+            const res = handleRegister($('regName').value, $('regEmail').value, $('regPass').value, $('regRole').value);
+            showMsg('alertMsg', res.msg, res.success);
+            if (res.success) ['regName', 'regEmail', 'regPass'].forEach(i => $(i).value = '');
+        }
+
+        function onForgot(e) {
+            e.preventDefault();
+            const res = requestPasswordReset($('forgotEmail').value);
+            if (!res.success) return showMsg('alertMsg', res.msg);
+            resetEmail = $('forgotEmail').value.trim().toLowerCase();
+            $('resetCode').innerText = res.code;
+            showSection('resetSection');
+        }
+
+        function onReset(e) {
+            e.preventDefault();
+            const res = confirmPasswordReset(resetEmail, $('resetCodeInput').value, $('resetPass').value, $('resetPass2').value);
+            if (!res.success) return showMsg('alertMsg', res.msg);
+            ['resetCodeInput', 'resetPass', 'resetPass2'].forEach(i => $(i).value = '');
+            showSection('loginSection');
+            $('loginEmail').value = resetEmail;
+            showMsg('alertMsg', res.msg, true);
+        }
+    </script>
+</body>
+</html>
